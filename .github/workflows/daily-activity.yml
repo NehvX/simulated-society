@@ -1,0 +1,39 @@
+name: Daily activity
+
+# Adds one dated line to .github/activity.log every day so the repo
+# gets a small commit. It touches no code.
+# To turn it off: Actions tab > "Daily activity" > ... > Disable workflow,
+# or delete this file.
+
+on:
+  schedule:
+    - cron: "30 4 * * *" # 04:30 UTC = 10:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-activity
+  cancel-in-progress: false
+
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Append a dated line and push
+        env:
+          TZ: Asia/Kolkata
+        run: |
+          git config user.name "Vihaan Agarwal"
+          git config user.email "197114416+NehvX@users.noreply.github.com"
+          echo "$(date '+%Y-%m-%d %H:%M %Z') - daily check-in" >> .github/activity.log
+          git add .github/activity.log
+          git commit -m "chore: daily activity log $(date '+%Y-%m-%d')"
+          for i in 1 2 3; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep 5
+          done
+          exit 1
