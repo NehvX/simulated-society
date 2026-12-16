@@ -1,7 +1,7 @@
 name: Daily activity
 
 # Adds one dated line to .github/activity.log every day so the repo
-# gets a small commit. It touches no code.
+# gets one small commit a day (it skips if today is already logged). It touches no code.
 # To turn it off: Actions tab > "Daily activity" > ... > Disable workflow,
 # or delete this file.
 
@@ -29,9 +29,14 @@ jobs:
         run: |
           git config user.name "Vihaan Agarwal"
           git config user.email "197114416+NehvX@users.noreply.github.com"
+          today=$(date '+%Y-%m-%d')
+          if grep -q "^${today} " .github/activity.log; then
+            echo "Already logged ${today}, skipping."
+            exit 0
+          fi
           echo "$(date '+%Y-%m-%d %H:%M %Z') - daily check-in" >> .github/activity.log
           git add .github/activity.log
-          git commit -m "chore: daily activity log $(date '+%Y-%m-%d')"
+          git commit -m "chore: daily activity log ${today}"
           for i in 1 2 3; do
             git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
             sleep 5
